@@ -1,0 +1,6 @@
+{
+    "author": "Marketing Team <marketing@company.com>",
+    "to": "Lance Martin <lance@langchain.com>",
+    "subject": "New Company Newsletter Available",
+    "email_thread": "Hello Lance,\n\nThe latest edition of our company newsletter is now available on the intranet. This month features articles on our Q2 results, upcoming team building activities, and employee spotlights.\n\nCheck it out when you have a chance!\n\nBest regards,\nMarketing Team"
+}

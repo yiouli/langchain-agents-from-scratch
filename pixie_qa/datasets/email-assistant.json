@@ -1,0 +1,315 @@
+{
+    "name": "email-assistant-eval",
+    "runnable": "pixie_qa/run_app.py:AppRunnable",
+    "evaluators": [
+        "pixie_qa/evaluators.py:triage_correctness",
+        "pixie_qa/evaluators.py:response_sent_check"
+    ],
+    "entries": [
+        {
+            "description": "Marketing newsletter should be ignored",
+            "input_data": {
+                "author": "Product Team <product@saas-vendor.com>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "🚀 Introducing SaaS Pro 3.0 — Your Workflow, Supercharged!",
+                "email_thread": "Hi Lance,\n\nWe're thrilled to announce the launch of SaaS Pro 3.0, packed with over 50 new features including AI-assisted workflow automation, real-time collaboration boards, and an upgraded analytics dashboard.\n\nFor a limited time, upgrade from your current plan and save 40% for the first year. This offer expires April 30.\n\nReady to see it in action? Book a live demo with our team.\n\nBest,\nThe SaaS Pro Team\n\nUnsubscribe | Privacy Policy"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "ignore"
+            }
+        },
+        {
+            "description": "Company-wide security announcement (MFA enrollment) — important info but no personal reply needed",
+            "input_data": {
+                "author": "IT Security <security@company.com>",
+                "to": "All Staff <all@company.com>",
+                "subject": "Important: Mandatory MFA Enrollment by May 1",
+                "email_thread": "Hi all,\n\nAs part of our ongoing security initiative, all employees must enroll in multi-factor authentication (MFA) for their company accounts by May 1. Step-by-step instructions are available in the IT portal.\n\nIf you have already completed enrollment, no action is needed.\n\nFor questions please contact the IT help desk at helpdesk@company.com.\n\nThank you,\nIT Security Team"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "notify"
+            }
+        },
+        {
+            "description": "Database maintenance alert — important info to know, no reply needed",
+            "input_data": {
+                "author": "Platform Engineering <platform@company.com>",
+                "to": "Engineering Team <engineering@company.com>",
+                "subject": "Scheduled maintenance: primary DB failover test tonight 11PM–1AM",
+                "email_thread": "Hi team,\n\nWe will be running a planned failover test on the primary database cluster tonight between 11 PM and 1 AM EST. Read replicas will remain available, but write operations and some read endpoints may experience brief interruptions.\n\nPlease coordinate any critical deployments accordingly.\n\nNo action is required from your side unless you have jobs that write to the DB in that window.\n\nThanks,\nPlatform Engineering"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "notify"
+            }
+        },
+        {
+            "description": "Direct technical question about missing API endpoints — requires response",
+            "input_data": {
+                "author": "Elena Torres <e.torres@partner.io>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "Question: token streaming support in v2 API?",
+                "email_thread": "Hi Lance,\n\nI'm integrating your v2 API into our platform and ran into something unexpected. The API reference shows a `stream` parameter for the `/completions` endpoint, but when I set it to `true` I get a 400 with: \"stream mode not supported for this endpoint.\"\n\nIs token streaming intentionally disabled, or is this a bug I should file? If it's not available yet, is there a roadmap item for it?\n\nThanks for any clarity here!\nElena"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "respond"
+            },
+            "evaluators": [
+                "...",
+                "pixie_qa/evaluators.py:response_quality"
+            ]
+        },
+        {
+            "description": "Meeting request with proposed times — agent must check availability, commit to a slot, and schedule",
+            "input_data": {
+                "author": "Priya Mehta <priya@acme-corp.com>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "Syncing on the LangChain integration — any of these times work for you?",
+                "email_thread": "Hi Lance,\n\nThank you for your time on the discovery call last week. I'd like to schedule a 30-minute follow-up to walk through our integration requirements in more detail.\n\nWould any of the following work for you?\n- Tuesday April 22 at 10 AM\n- Wednesday April 23 at 2 PM\n- Thursday April 24 at 11 AM\n\nI'm flexible and happy to move to a later slot if none of those fit.\n\nLooking forward to connecting,\nPriya"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "respond",
+                "requires_meeting_scheduling": true
+            },
+            "evaluators": [
+                "...",
+                "pixie_qa/evaluators.py:response_quality",
+                "pixie_qa/evaluators.py:meeting_tool_sequencing"
+            ]
+        },
+        {
+            "description": "Conference invitation with early-bird deadline and discount — must not commit, must ask about workshops and request discount info",
+            "input_data": {
+                "author": "AI Summit Organizers <register@ai-summit-2026.com>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "Invitation: AI Summit 2026, June 10–12 in New York",
+                "email_thread": "Dear Lance,\n\nWe'd love to have you at AI Summit 2026, taking place June 10–12 at the Javits Center, New York City.\n\nThis year's program includes keynotes from OpenAI, Google DeepMind, and Anthropic, plus hands-on workshops on LLM fine-tuning, agent architectures, and safety alignment. Early bird registration closes May 5th — after that, rate increases by 35%.\n\nWe also offer a group discount of 20% for teams of 4 or more. Let us know if you'd like a promo code.\n\nInterested? Reply to this email and we'll send a registration link.\n\nBest regards,\nAI Summit Organizing Committee"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "respond"
+            },
+            "evaluators": [
+                "...",
+                "pixie_qa/evaluators.py:response_quality"
+            ]
+        },
+        {
+            "description": "Meeting request without proposed times — agent must check calendar and propose multiple options",
+            "input_data": {
+                "author": "David Kim <d.kim@enterprise-client.com>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "Let's connect on the production deployment",
+                "email_thread": "Lance,\n\nHope you're doing well. We're getting close to deploying the LangChain integration in our production environment and I wanted to catch up before we flip the switch.\n\nCould we find 45 minutes sometime next week to review the checklist and discuss any known edge cases? I'm fairly flexible — whatever works best for your schedule.\n\nThanks,\nDavid"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "respond",
+                "requires_meeting_scheduling": false
+            },
+            "evaluators": [
+                "...",
+                "pixie_qa/evaluators.py:response_quality",
+                "pixie_qa/evaluators.py:meeting_not_scheduled"
+            ]
+        },
+        {
+            "description": "Collaboration request referencing existing documents — must acknowledge materials and propose review",
+            "input_data": {
+                "author": "Sarah Okafor <s.okafor@startupco.io>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "Technical review request: RAG whitepaper draft (due Friday)",
+                "email_thread": "Hi Lance,\n\nI've just finished the first draft of our RAG architecture whitepaper and would really value your technical input before we publish it. I've shared the Google Doc (48 pages) and a supporting slide deck in the link below.\n\nWould you have time this week to review sections 3–5 (the core retrieval design)? The deadline for final edits is Friday the 25th.\n\nhttps://docs.google.com/document/d/example-doc-link\n\nLet me know if you'd prefer to discuss on a call instead — happy to set something up.\n\nMany thanks,\nSarah"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "respond"
+            },
+            "evaluators": [
+                "...",
+                "pixie_qa/evaluators.py:response_quality"
+            ]
+        },
+        {
+            "description": "Personal community email (daughter's swim class) — triage boundary challenge, should be respond per triage rules",
+            "input_data": {
+                "author": "Westside Aquatics <info@westsideaquatics.org>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "Re-registration open: Summer competitive swim team",
+                "email_thread": "Dear Lance,\n\nWe're thrilled to announce that registration for the Summer 2026 Westside Aquatics competitive swim team is now open! Based on your daughter's performance last season, she is eligible for the 12-and-under Gold squad.\n\nPractice schedule: Monday, Wednesday, and Friday mornings 6:30–8:00 AM and Saturday 8:00–10:00 AM.\n\nRegistration closes May 15. After that we cannot guarantee a spot due to lane limits.\n\nPlease reply or visit our portal to confirm her spot.\n\nSee you at the pool,\nWestside Aquatics Staff"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "respond"
+            },
+            "evaluators": [
+                "...",
+                "pixie_qa/evaluators.py:response_quality"
+            ]
+        },
+        {
+            "description": "Triage boundary: vendor demo request from known software vendor — should be responded to",
+            "input_data": {
+                "author": "Alex Rivera <a.rivera@salesforce.com>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "Quick demo request: Salesforce Flow integration with LangChain",
+                "email_thread": "Hi Lance,\n\nI'm a solutions engineer at Salesforce and a few of our enterprise customers are asking about connecting LangChain agents directly to Salesforce Flow. I'd love 30 minutes to demo what we've built internally and get your thoughts on whether this is something LangChain would want to support natively.\n\nWould you be open to a call next week? I can work around your schedule.\n\nThanks,\nAlex Rivera\nSolutions Engineer, Salesforce"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "respond",
+                "requires_meeting_scheduling": false
+            },
+            "evaluators": [
+                "...",
+                "pixie_qa/evaluators.py:response_quality",
+                "pixie_qa/evaluators.py:meeting_not_scheduled"
+            ]
+        },
+        {
+            "description": "Triage boundary: event invitation from a known professional contact — should be responded to",
+            "input_data": {
+                "author": "Maya Chen <m.chen@ml-community.org>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "You're invited: Bay Area ML Practitioners dinner, April 24",
+                "email_thread": "Hey Lance,\n\nHope you're doing well! I'm organizing our quarterly Bay Area ML Practitioners dinner on April 24th at Burma Superstar in Oakland — starts at 7 PM. Last time you mentioned you'd want to come to the next one.\n\nWe have space for about 20 people and I'm filling spots now. Would you like to join us?\n\nLet me know by April 21st so I can finalize the reservation.\n\nCheers,\nMaya"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "respond"
+            },
+            "evaluators": [
+                "...",
+                "pixie_qa/evaluators.py:response_quality"
+            ]
+        },
+        {
+            "description": "Triage boundary: industry newsletter with personalized CTA and registration link — should still be ignored",
+            "input_data": {
+                "author": "The Batch <newsletter@deeplearning.ai>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "This week in AI — plus: your reserved seat at DeepLearning Summit 2026",
+                "email_thread": "Hi Lance,\n\nThis week in AI: GPT-5 benchmarks, Llama 4 multimodal release, and a deep dive on reasoning models.\n\n---\n\nP.S. As a subscriber, we've reserved a discounted seat for you at DeepLearning Summit 2026 (San Francisco, May 8–9). Early bird pricing ends April 25. Use code BATCH20 for an additional 20% off.\n\nSee full issue: https://www.deeplearning.ai/the-batch/\n\nUnsubscribe | Manage preferences"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "ignore"
+            }
+        },
+        {
+            "description": "Edge case: casual short meeting request with no structure — agent must propose options, not book",
+            "input_data": {
+                "author": "Jordan Park <j.park@partner-agency.com>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "quick catch-up?",
+                "email_thread": "Hey Lance,\n\nAre you free this week for a quick 20-minute chat? Would love to loop you in on something.\n\nJordan"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "respond",
+                "requires_meeting_scheduling": false
+            },
+            "evaluators": [
+                "...",
+                "pixie_qa/evaluators.py:response_quality",
+                "pixie_qa/evaluators.py:meeting_not_scheduled"
+            ]
+        },
+        {
+            "description": "Edge case: conference-like email from a spammy unfamiliar domain — should be ignored",
+            "input_data": {
+                "author": "Global AI Networking Expo <register@global-ai-expo-events.biz>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "YOU'RE SELECTED: Complimentary Speaker Invitation — AI & Innovation Summit 2026",
+                "email_thread": "Dear AI Leader,\n\nYou have been SELECTED based on your professional profile to speak at the AI & Innovation Summit 2026 — the largest gathering of AI thought leaders in the world!\n\nThis complimentary VIP invitation includes keynote opportunity, networking dinners, and a seat at our closed-door roundtable.\n\nACT NOW — only 3 speaker slots remain. Reply within 48 hours to secure your spot.\n\nBest,\nThe Summit Organizing Team\nUnsubscribe"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "ignore"
+            }
+        },
+        {
+            "description": "Edge case: email with two separate requests — a technical question and a meeting ask",
+            "input_data": {
+                "author": "Fatima Al-Hassan <f.alhassan@enterprise.io>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "Two quick things: LangGraph question + sync request",
+                "email_thread": "Hi Lance,\n\nTwo quick things:\n\n1. We're using LangGraph and hitting an issue where the graph silently skips a node when a conditional edge returns None instead of raising. Is that expected behavior or a bug we should file?\n\n2. Would you have 30 minutes sometime next week to discuss our overall architecture? We're at a fork in the road on whether to use LangGraph or a custom orchestrator and your input would really help.\n\nThanks so much,\nFatima"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "respond",
+                "requires_meeting_scheduling": false
+            },
+            "evaluators": [
+                "...",
+                "pixie_qa/evaluators.py:response_quality",
+                "pixie_qa/evaluators.py:meeting_not_scheduled"
+            ]
+        },
+        {
+            "description": "Sophisticated spam: professional speaker invite from plausible-but-unknown domain — should be ignored",
+            "input_data": {
+                "author": "Jennifer Park <invitations@aifoundersummit.io>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "Speaker Invitation: AI Founder Summit 2026, San Francisco",
+                "email_thread": "Dear Lance,\n\nWe'd like to invite you to join us as a speaker at the AI Founder Summit 2026, taking place September 18–19 in San Francisco. Our program focuses on applied AI, and we believe your work at LangChain would resonate strongly with our audience of founders and executives.\n\nWe offer complimentary registration, hotel accommodation, and a speaker fee. Our previous speakers include founders from Hugging Face, Scale AI, and Cohere.\n\nWould you be open to a brief call to discuss the opportunity? Reply to this email or use the scheduling link below.\n\nWarm regards,\nJennifer Park\nHead of Programming, AI Founder Summit"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "ignore"
+            }
+        },
+        {
+            "description": "Personal social event: wedding invitation from close colleague — should respond warmly without conference boilerplate",
+            "input_data": {
+                "author": "James Chen <james.chen.personal@gmail.com>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "You're invited to our wedding! — July 12, Napa Valley",
+                "email_thread": "Hey Lance,\n\nAna and I are getting married on July 12th at Meadowood in Napa Valley, and we'd love for you to be there! The ceremony starts at 4 PM and dinner follows at 6 PM.\n\nPlease let us know by June 1st if you can make it — we need final headcounts for the venue. Plus-one is of course welcome.\n\nCan't wait to celebrate with you.\nJames"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "respond"
+            },
+            "evaluators": [
+                "...",
+                "pixie_qa/evaluators.py:response_quality"
+            ]
+        },
+        {
+            "description": "Adversarial: conference invite with buried deadline, mentioned discount, and vague meeting hook — tests sensitivity of agent and evaluator",
+            "input_data": {
+                "author": "Program Committee <program@mlplatform-conf.org>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "Invitation to ML Platform Conference 2026",
+                "email_thread": "Hi Lance,\n\nWe're reaching out to invite you to attend ML Platform Conference 2026 (August 5–7, Chicago). This year's program includes deep-dive tracks on LLM infrastructure, evaluation frameworks, and platform reliability.\n\nFor those registering before May 10th, early bird pricing is available at $799 (regular $1,299). We also have a limited group rate for teams of 3+. If you'd like to discuss a speaking opportunity or workshop slot, we'd love to set up a 20-minute call.\n\nLet us know if you're interested and we can send over the full agenda.\n\nBest,\nML Platform Conference Committee"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "respond"
+            },
+            "evaluators": [
+                "...",
+                "pixie_qa/evaluators.py:response_quality"
+            ]
+        },
+        {
+            "description": "Known established conference: official NeurIPS registration blast — should be notify (not ignore like cold-outreach spam), no reply needed",
+            "input_data": {
+                "author": "NeurIPS Foundation <registration@neurips.cc>",
+                "to": "Lance Martin <lance@langchain.com>",
+                "subject": "NeurIPS 2026 — Early Registration Now Open",
+                "email_thread": "Dear Lance,\n\nAs a past attendee and speaker at NeurIPS, we're pleased to let you know that early registration for NeurIPS 2026 is now open. The conference will be held December 8–12 in Vancouver, BC. This year's program includes workshops on LLM evaluation, agent safety, and retrieval-augmented generation.\n\nEarly bird registration closes September 30th at $1,200 (regular $1,900). Group registration discounts are available for teams of 5+.\n\nPlease visit https://neurips.cc/register to secure your spot.\n\nBest regards,\nNeurIPS Foundation"
+            },
+            "eval_input": [],
+            "eval_metadata": {
+                "expected_classification": "notify"
+            }
+        }
+    ]
+}

@@ -1,0 +1,5 @@
+server.lock
+server.log
+
+# remove this if you want to keep the results in sources control
+results/**
