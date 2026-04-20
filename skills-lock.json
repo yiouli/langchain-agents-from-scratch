@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "eval-driven-dev": {
+      "source": "yiouli/pixie-qa",
+      "sourceType": "github",
+      "computedHash": "06b608f9b0ab7092e6207fb03b06254ceb097dc38c00e39a2e0d0b0d10157a75"
+    }
+  }
+}
